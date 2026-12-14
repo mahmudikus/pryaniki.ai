@@ -285,7 +285,7 @@
         </div>
         
         <div class="status-bar">
-            <span class="status-left">v4.1 | VOICE CORE</span>
+            <span class="status-left">v4.2 | LIVE VOICE</span>
             <span class="status-right" id="connectionStatus">&#9679; CONNECTING...</span>
         </div>
     </div>
@@ -367,7 +367,7 @@
             connectionStatus: document.getElementById('connectionStatus')
         };
 
-        // === ГОЛОСОВОЙ ДВИЖОК "СЛАВЯНСКИЙ ЗАЖИМ" ===
+        // === ГОЛОСОВОЙ ДВИЖОК (МЕНЕЕ РОБОТИЗИРОВАННЫЙ) ===
         function initVoices() {
             state.voices = state.synth.getVoices();
         }
@@ -379,7 +379,6 @@
         function speakText(btnElement) {
             if (!state.soundEnabled) return;
             
-            // Останавливаем предыдущую речь
             state.synth.cancel();
 
             const msgDiv = btnElement.closest('.message-content');
@@ -387,17 +386,15 @@
             
             const utterance = new SpeechSynthesisUtterance(text);
             
-            // Настройки голоса "Славянский зажим"
+            // НАСТРОЙКИ ГОЛОСА: Более живой, менее басовитый
             utterance.lang = 'ru-RU';
-            utterance.pitch = 0.1;   // Максимально низкий тембр
-            utterance.rate = 0.8;    // Немного замедленный, механический
+            utterance.pitch = 0.6;   // Чуть выше (было 0.1), меньше "робота"
+            utterance.rate = 0.95;   // Почти нормальная скорость (было 0.8)
             utterance.volume = 1.0;
 
-            // Пытаемся найти русский голос
             const ruVoice = state.voices.find(v => v.lang.includes('ru'));
             if (ruVoice) utterance.voice = ruVoice;
 
-            // Визуальная индикация
             btnElement.classList.add('playing');
             btnElement.innerHTML = '🔊 Говорю...';
             
@@ -431,7 +428,11 @@
                 if (this.context.length > 10) this.context.shift();
 
                 try {
-                    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    // ИСПОЛЬЗУЕМ CORS-ПРОКСИ ДЛЯ РАБОТЫ В БРАУЗЕРЕ
+                    const PROXY_URL = 'https://corsproxy.io/?';
+                    const API_URL = 'https://api.openai.com/v1/chat/completions';
+                    
+                    const response = await fetch(PROXY_URL + encodeURIComponent(API_URL), {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -448,7 +449,10 @@
                         })
                     });
 
-                    if (!response.ok) throw new Error('API Error');
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.error?.message || 'API Error');
+                    }
                     
                     const data = await response.json();
                     const aiReply = data.choices[0].message.content;
@@ -457,7 +461,7 @@
                     return { response: aiReply, type: 'llm_generated' };
                     
                 } catch (error) {
-                    console.error("LLM Error:", error);
+                    console.warn("⚠️ LLM недоступен, переключаюсь на локальный режим:", error.message);
                     return this.fallbackResponse(userMessage);
                 }
             }
@@ -729,7 +733,7 @@
         }
 
         function initApp() {
-            console.log('🍪 ПРЯНИКИ AI v4.1 (VOICE CORE) инициализирован');
+            console.log('🍪 ПРЯНИКИ AI v4.2 (LIVE VOICE) инициализирован');
             applyTheme(state.theme);
             
             elements.sendBtn.addEventListener('click', function() { sendMessage(elements.messageInput.value); });
@@ -755,4 +759,4 @@
         window.addEventListener('unhandledrejection', function(e) { console.error('Unhandled Promise', e.reason); });
     </script>
 </body>
-    </html>
+</html>
