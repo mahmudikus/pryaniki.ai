@@ -84,6 +84,7 @@
         .pryaniki-img {
             width: 160px; height: 160px;
             object-fit: cover;
+            object-position: center;
             border-radius: 50%;
             border: 3px solid var(--neon-blue);
             box-shadow: 0 0 30px rgba(0, 240, 255, 0.4), inset 0 0 20px rgba(0, 240, 255, 0.2);
@@ -120,7 +121,7 @@
 
         .chat-section { flex: 1; padding: 0 20px; overflow-y: auto; max-height: 250px; }
         .chat-messages { display: flex; flex-direction: column; gap: 12px; }
-        .message { display: flex; gap: 10px; animation: message-appear 0.3s ease-out; }
+        .message { display: flex; gap: 10px; animation: message-appear 0.3s ease-out; align-items: flex-start; }
         @keyframes message-appear { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         
         .message-avatar { 
@@ -132,10 +133,37 @@
             box-shadow: 0 0 10px rgba(0,240,255,0.3); 
             background: #000;
         }
-        .message-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .message-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
         
-        .message-content { background: var(--card-bg); border: 1px solid rgba(0,240,255,0.2); border-radius: 12px; padding: 12px 15px; flex: 1; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
-        .message-content p { font-size: 14px; line-height: 1.5; color: var(--text-primary); }
+        .message-content { background: var(--card-bg); border: 1px solid rgba(0,240,255,0.2); border-radius: 12px; padding: 12px 15px; flex: 1; box-shadow: 0 2px 10px rgba(0,0,0,0.3); position: relative; }
+        .message-content p { font-size: 14px; line-height: 1.5; color: var(--text-primary); margin-bottom: 5px; }
+        
+        /* КНОПКА ОЗВУЧКИ */
+        .speak-btn {
+            background: transparent;
+            border: 1px solid rgba(0,240,255,0.3);
+            color: var(--neon-blue);
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .speak-btn:hover {
+            background: rgba(0,240,255,0.1);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0,240,255,0.3);
+        }
+        .speak-btn.playing {
+            background: var(--neon-blue);
+            color: #000;
+            animation: pulse 1s infinite;
+        }
+
         .user-message { flex-direction: row-reverse; }
         .user-message .message-content { background: rgba(0,240,255,0.1); border-color: var(--neon-blue); }
 
@@ -212,8 +240,7 @@
         
         <div class="avatar-section">
             <div class="avatar-container">
-                <!-- ВСТАВЬ СЮДА ССЫЛКУ НА СВОЮ КАРТИНКУ -->
-                <img src="https://i.imgur.com/your-image-link.jpg" alt="Pryaniki AI" class="pryaniki-img" id="mainAvatar">
+                <img src="https://i.pinimg.com/736x/35/d2/f5/35d2f55dc8617e157925af1abed40c72.jpg" alt="Pryaniki AI" class="pryaniki-img" id="mainAvatar">
                 <div class="avatar-ring"></div>
             </div>
             <div class="avatar-status"><span class="pulse-dot"></span> СИСТЕМА АКТИВНА</div>
@@ -226,12 +253,18 @@
         <div class="chat-section">
             <div class="chat-messages" id="chatMessages">
                 <div class="message bot-message">
-                    <div class="message-avatar"><img src="https://i.imgur.com/your-image-link.jpg" alt="AI"></div>
-                    <div class="message-content"><p>Meme protocol initialized. Ready to serve gingerbread and chaos.</p></div>
+                    <div class="message-avatar"><img src="https://i.pinimg.com/736x/35/d2/f5/35d2f55dc8617e157925af1abed40c72.jpg" alt="AI"></div>
+                    <div class="message-content">
+                        <p>Meme protocol initialized. Ready to serve gingerbread and chaos.</p>
+                        <button class="speak-btn" onclick="speakText(this)">🔊 Слушать</button>
+                    </div>
                 </div>
                 <div class="message bot-message">
-                    <div class="message-avatar"><img src="https://i.imgur.com/your-image-link.jpg" alt="AI"></div>
-                    <div class="message-content"><p>Ask me anything human. Or ask for a meme.</p></div>
+                    <div class="message-avatar"><img src="https://i.pinimg.com/736x/35/d2/f5/35d2f55dc8617e157925af1abed40c72.jpg" alt="AI"></div>
+                    <div class="message-content">
+                        <p>Ask me anything human. Or ask for a meme.</p>
+                        <button class="speak-btn" onclick="speakText(this)">🔊 Слушать</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -252,7 +285,7 @@
         </div>
         
         <div class="status-bar">
-            <span class="status-left">v4.0 | LLM CORE</span>
+            <span class="status-left">v4.1 | VOICE CORE</span>
             <span class="status-right" id="connectionStatus">&#9679; CONNECTING...</span>
         </div>
     </div>
@@ -268,21 +301,14 @@
                 <div class="setting-item"><label>Тема:</label><select id="themeSelect"><option value="cyberpunk">Cyberpunk</option><option value="dark">Dark</option><option value="neon">Neon</option></select></div>
                 <div class="setting-item"><label>Язык:</label><select id="languageSelect"><option value="ru">Русский</option><option value="en">English</option></select></div>
                 <div class="setting-item"><label>Звук:</label><input type="checkbox" id="soundToggle" checked></div>
-                <div class="setting-item"><label>API Key:</label><input type="password" id="apiKeyInput" placeholder="sk-..." style="font-size:12px;"></div>
             </div>
             <div class="modal-footer"><button class="save-btn" id="saveSettings">СОХРАНИТЬ</button></div>
         </div>
     </div>
 
     <script>
-        /* ============================================
-           ПРЯНИКИ AI v4.0 - Real LLM Intelligence
-           ============================================ */
+        const AVATAR_URL = "https://i.pinimg.com/736x/35/d2/f5/35d2f55dc8617e157925af1abed40c72.jpg"; 
         
-        // ⚠️ ВАЖНО: ЗАМЕНИ ЭТУ ССЫЛКУ НА СВОЮ КАРТИНКУ!
-        const AVATAR_URL = "https://i.imgur.com/your-image-link.jpg"; 
-        
-        // Обновляем аватар везде при загрузке
         document.getElementById('mainAvatar').src = AVATAR_URL;
         document.querySelectorAll('.message-avatar img').forEach(img => img.src = AVATAR_URL);
 
@@ -291,7 +317,6 @@
             THEME_KEY: 'pryaniki_theme',
             LANGUAGE_KEY: 'pryaniki_language',
             SOUND_KEY: 'pryaniki_sound',
-            API_KEY: 'pryaniki_api_key',
             MAX_HISTORY: 50,
             TYPING_DELAY: 800,
             FIREBASE_CONFIG: {
@@ -310,14 +335,16 @@
             theme: localStorage.getItem(CONFIG.THEME_KEY) || 'cyberpunk',
             language: localStorage.getItem(CONFIG.LANGUAGE_KEY) || 'ru',
             soundEnabled: localStorage.getItem(CONFIG.SOUND_KEY) !== 'false',
-            apiKey: localStorage.getItem(CONFIG.API_KEY) || '',
+            apiKey: 'Bjge34YeSlaNAsXsvopTUH1fF9YpXN6kuh2h4BMskynS75US', 
             messageHistory: [],
             isTyping: false,
             connectionStatus: 'connecting',
             fb: null,
             playerRef: null,
             chatRef: null,
-            myId: 'pryaniki_bot_' + Math.random().toString(36).slice(2, 8)
+            myId: 'pryaniki_bot_' + Math.random().toString(36).slice(2, 8),
+            synth: window.speechSynthesis,
+            voices: []
         };
 
         const elements = {
@@ -337,9 +364,55 @@
             themeSelect: document.getElementById('themeSelect'),
             languageSelect: document.getElementById('languageSelect'),
             soundToggle: document.getElementById('soundToggle'),
-            apiKeyInput: document.getElementById('apiKeyInput'),
             connectionStatus: document.getElementById('connectionStatus')
         };
+
+        // === ГОЛОСОВОЙ ДВИЖОК "СЛАВЯНСКИЙ ЗАЖИМ" ===
+        function initVoices() {
+            state.voices = state.synth.getVoices();
+        }
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = initVoices;
+        }
+        initVoices();
+
+        function speakText(btnElement) {
+            if (!state.soundEnabled) return;
+            
+            // Останавливаем предыдущую речь
+            state.synth.cancel();
+
+            const msgDiv = btnElement.closest('.message-content');
+            const text = msgDiv.querySelector('p').innerText;
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Настройки голоса "Славянский зажим"
+            utterance.lang = 'ru-RU';
+            utterance.pitch = 0.1;   // Максимально низкий тембр
+            utterance.rate = 0.8;    // Немного замедленный, механический
+            utterance.volume = 1.0;
+
+            // Пытаемся найти русский голос
+            const ruVoice = state.voices.find(v => v.lang.includes('ru'));
+            if (ruVoice) utterance.voice = ruVoice;
+
+            // Визуальная индикация
+            btnElement.classList.add('playing');
+            btnElement.innerHTML = '🔊 Говорю...';
+            
+            utterance.onend = () => {
+                btnElement.classList.remove('playing');
+                btnElement.innerHTML = '🔊 Слушать';
+            };
+            
+            utterance.onerror = () => {
+                btnElement.classList.remove('playing');
+                btnElement.innerHTML = '🔊 Ошибка';
+            };
+
+            state.synth.speak(utterance);
+        }
 
         // СИСТЕМНЫЙ ПРОМПТ ДЛЯ LLM
         const SYSTEM_PROMPT = `Ты — ПРЯНИКИ AI, киберпанк-ИИ ассистент в виде пряника. 
@@ -350,17 +423,11 @@
 Если просят мем или шутку — придумай что-то про пряники и технологии.
 Всегда отвечай на языке пользователя.`;
 
-        // УМНЫЙ МОЗГ ПРЯНИКА (LLM Integration)
         class PryankiBrain {
-            constructor() {
-                this.context = [];
-            }
+            constructor() { this.context = []; }
 
             async generateResponse(userMessage) {
-                // Добавляем сообщение в контекст
                 this.context.push({ role: "user", content: userMessage });
-                
-                // Ограничиваем историю последних 10 сообщений
                 if (this.context.length > 10) this.context.shift();
 
                 try {
@@ -371,7 +438,7 @@
                             'Authorization': `Bearer ${state.apiKey}`
                         },
                         body: JSON.stringify({
-                            model: "gpt-3.5-turbo", // Или gpt-4o-mini
+                            model: "gpt-3.5-turbo",
                             messages: [
                                 { role: "system", content: SYSTEM_PROMPT },
                                 ...this.context
@@ -385,15 +452,12 @@
                     
                     const data = await response.json();
                     const aiReply = data.choices[0].message.content;
-                    
-                    // Сохраняем ответ ИИ в контекст
                     this.context.push({ role: "assistant", content: aiReply });
                     
                     return { response: aiReply, type: 'llm_generated' };
                     
                 } catch (error) {
                     console.error("LLM Error:", error);
-                    // Fallback на локальную логику если API недоступен
                     return this.fallbackResponse(userMessage);
                 }
             }
@@ -415,7 +479,6 @@
 
         const brain = new PryankiBrain();
 
-        // FIREBASE ИНТЕГРАЦИЯ
         async function initFirebase() {
             try {
                 const appModule = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
@@ -467,9 +530,7 @@
         async function handleIncomingMessage(msg) {
             const text = msg.text || "";
             showTypingIndicator();
-            
             const analysis = await brain.generateResponse(text);
-            
             hideTypingIndicator();
             sendMessageToFirebase(analysis.response);
         }
@@ -485,35 +546,10 @@
                     isProcessed: true
                 });
                 addMessage(text, 'bot');
-                soundManager.playReceiveSound();
             } catch (e) {
                 console.error("Ошибка отправки в FB:", e);
             }
         }
-
-        // ЗВУКИ И UI
-        class SoundManager {
-            constructor() { this.audioContext = null; this.enabled = state.soundEnabled; }
-            init() { try { this.audioContext = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
-            playTone(freq, dur, type) {
-                if (!this.enabled || !this.audioContext) return;
-                try {
-                    const osc = this.audioContext.createOscillator();
-                    const gain = this.audioContext.createGain();
-                    osc.connect(gain); gain.connect(this.audioContext.destination);
-                    osc.frequency.value = freq; osc.type = type || 'sine';
-                    gain.gain.setValueAtTime(0.1, this.audioContext.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + dur);
-                    osc.start(this.audioContext.currentTime); osc.stop(this.audioContext.currentTime + dur);
-                } catch(e) {}
-            }
-            playSendSound() { this.playTone(800, 0.1); setTimeout(() => this.playTone(1200, 0.1), 50); }
-            playReceiveSound() { this.playTone(600, 0.15); setTimeout(() => this.playTone(900, 0.1), 100); }
-            playErrorSound() { this.playTone(200, 0.3, 'sawtooth'); }
-            playSuccessSound() { this.playTone(523, 0.1); setTimeout(() => this.playTone(659, 0.1), 100); setTimeout(() => this.playTone(784, 0.15), 200); }
-        }
-
-        const soundManager = new SoundManager();
 
         function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
 
@@ -525,7 +561,11 @@
                 ? `<div class="message-avatar"><img src="${AVATAR_URL}" alt="AI"></div>`
                 : `<div class="message-avatar" style="background:rgba(0,240,255,0.2);display:flex;align-items:center;justify-content:center;">👤</div>`;
             
-            msgDiv.innerHTML = `${avatarHTML}<div class="message-content"><p>${escapeHtml(content)}</p></div>`;
+            const speakBtnHTML = type === 'bot' 
+                ? `<button class="speak-btn" onclick="speakText(this)">🔊 Слушать</button>` 
+                : '';
+            
+            msgDiv.innerHTML = `${avatarHTML}<div class="message-content"><p>${escapeHtml(content)}</p>${speakBtnHTML}</div>`;
             elements.chatMessages.appendChild(msgDiv);
             scrollToBottom();
             state.messageHistory.push({ content, type, timestamp: new Date().toISOString() });
@@ -556,7 +596,6 @@
             if (!trimmed || state.isTyping) return;
             addMessage(trimmed, 'user');
             elements.messageInput.value = '';
-            soundManager.playSendSound();
             showTypingIndicator();
             
             await sendMessageToFirebase(trimmed);
@@ -564,38 +603,58 @@
             const analysis = await brain.generateResponse(trimmed);
             hideTypingIndicator();
             addMessage(analysis.response, 'bot');
-            soundManager.playReceiveSound();
+            
+            // Автоматически озвучиваем ответ ИИ
+            setTimeout(() => {
+                const lastMsg = elements.chatMessages.lastElementChild;
+                if(lastMsg) {
+                    const btn = lastMsg.querySelector('.speak-btn');
+                    if(btn) speakText(btn);
+                }
+            }, 300);
         }
 
         async function generateMeme() {
-            showTypingIndicator(); soundManager.playSendSound();
+            showTypingIndicator();
             const r = brain.getSpecific('meme');
             setTimeout(() => {
                 hideTypingIndicator();
                 addMessage(r, 'bot');
-                soundManager.playSuccessSound();
+                const lastMsg = elements.chatMessages.lastElementChild;
+                if(lastMsg) {
+                    const btn = lastMsg.querySelector('.speak-btn');
+                    if(btn) speakText(btn);
+                }
                 sendMessageToFirebase(r);
             }, CONFIG.TYPING_DELAY);
         }
 
         async function getRoast() {
-            showTypingIndicator(); soundManager.playSendSound();
+            showTypingIndicator();
             const r = brain.getSpecific('roast');
             setTimeout(() => {
                 hideTypingIndicator();
                 addMessage(r, 'bot');
-                soundManager.playReceiveSound();
+                const lastMsg = elements.chatMessages.lastElementChild;
+                if(lastMsg) {
+                    const btn = lastMsg.querySelector('.speak-btn');
+                    if(btn) speakText(btn);
+                }
                 sendMessageToFirebase(r);
             }, CONFIG.TYPING_DELAY);
         }
 
         async function getCyberJoke() {
-            showTypingIndicator(); soundManager.playSendSound();
+            showTypingIndicator();
             const r = brain.getSpecific('joke');
             setTimeout(() => {
                 hideTypingIndicator();
                 addMessage(r, 'bot');
-                soundManager.playSuccessSound();
+                const lastMsg = elements.chatMessages.lastElementChild;
+                if(lastMsg) {
+                    const btn = lastMsg.querySelector('.speak-btn');
+                    if(btn) speakText(btn);
+                }
                 sendMessageToFirebase(r);
             }, CONFIG.TYPING_DELAY);
         }
@@ -605,12 +664,10 @@
             elements.themeSelect.value = state.theme;
             elements.languageSelect.value = state.language;
             elements.soundToggle.checked = state.soundEnabled;
-            elements.apiKeyInput.value = state.apiKey;
             elements.settingsModal.classList.add('active');
-            soundManager.playTone(600, 0.1);
         }
 
-        function closeSettings() { elements.settingsModal.classList.remove('active'); soundManager.playTone(400, 0.1); }
+        function closeSettings() { elements.settingsModal.classList.remove('active'); }
 
         function saveSettings() {
             try {
@@ -618,22 +675,17 @@
                 state.theme = elements.themeSelect.value;
                 state.language = elements.languageSelect.value;
                 state.soundEnabled = elements.soundToggle.checked;
-                state.apiKey = elements.apiKeyInput.value.trim();
                 
                 localStorage.setItem(CONFIG.USERNAME_KEY, state.username);
                 localStorage.setItem(CONFIG.THEME_KEY, state.theme);
                 localStorage.setItem(CONFIG.LANGUAGE_KEY, state.language);
                 localStorage.setItem(CONFIG.SOUND_KEY, state.soundEnabled.toString());
-                localStorage.setItem(CONFIG.API_KEY, state.apiKey);
                 
                 applyTheme(state.theme);
-                soundManager.enabled = state.soundEnabled;
                 closeSettings();
-                soundManager.playSuccessSound();
                 addMessage("✅ Настройки сохранены. Добро пожаловать, " + state.username + "!", 'bot');
             } catch(error) {
                 console.error('Settings error:', error);
-                soundManager.playErrorSound();
             }
         }
 
@@ -669,18 +721,15 @@
             recognition.interimResults = false;
             recognition.onresult = function(event) {
                 elements.messageInput.value = event.results[0][0].transcript;
-                soundManager.playTone(800, 0.1);
             };
-            recognition.onerror = function() { soundManager.playErrorSound(); };
             elements.voiceBtn.addEventListener('click', function() {
-                try { recognition.start(); elements.voiceBtn.style.animation = 'pulse 1s infinite'; soundManager.playTone(600, 0.2); } catch(e) {}
+                try { recognition.start(); elements.voiceBtn.style.animation = 'pulse 1s infinite'; } catch(e) {}
             });
             recognition.onend = function() { elements.voiceBtn.style.animation = ''; };
         }
 
         function initApp() {
-            console.log('🍪 ПРЯНИКИ AI v4.0 (LLM Core) инициализирован');
-            soundManager.init();
+            console.log('🍪 ПРЯНИКИ AI v4.1 (VOICE CORE) инициализирован');
             applyTheme(state.theme);
             
             elements.sendBtn.addEventListener('click', function() { sendMessage(elements.messageInput.value); });
@@ -698,8 +747,6 @@
             elements.settingsModal.addEventListener('click', function(e) { if (e.target === elements.settingsModal) closeSettings(); });
             
             setupVoiceInput();
-            
-            setTimeout(function() { soundManager.playSuccessSound(); }, 1000);
             console.log('✅ Все системы готовы');
         }
 
@@ -708,4 +755,4 @@
         window.addEventListener('unhandledrejection', function(e) { console.error('Unhandled Promise', e.reason); });
     </script>
 </body>
-  </html>
+    </html>
