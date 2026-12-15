@@ -190,8 +190,8 @@
         </div>
         
         <div class="status-bar">
-            <span class="status-left">v5.0 | LITE</span>
-            <span class="status-right" id="connectionStatus">&#9679; CONNECTING...</span>
+            <span class="status-left">v7.0 | REAL LLM</span>
+            <span class="status-right" id="connectionStatus">&#9679; READY</span>
         </div>
     </div>
 
@@ -200,28 +200,11 @@
         
         document.getElementById('mainAvatar').src = AVATAR_URL;
 
-        const CONFIG = {
-            MAX_HISTORY: 50,
-            FIREBASE_CONFIG: {
-                apiKey: "AIzaSyAaz--aZIs0RmpHm6ZTAPm3qr_ULNr1Hrc",
-                authDomain: "melstroy-game.firebaseapp.com",
-                databaseURL: "https://melstroy-game-default-rtdb.firebaseio.com",
-                projectId: "melstroy-game",
-                storageBucket: "melstroy-game.firebasestorage.app",
-                messagingSenderId: "666002170527",
-                appId: "1:666002170527:web:bb6aaa0530f23c7a9438aa"
-            }
-        };
-
         const state = {
-            apiKey: 'Bjge34YeSlaNAsXsvopTUH1fF9YpXN6kuh2h4BMskynS75US', 
+            apiKey: 'Bjge34YeSlaNAsXsvopTUH1fF9YpXN6kuh2h4BMskynS75US',
             isTyping: false,
-            connectionStatus: 'connecting',
-            fb: null,
-            playerRef: null,
-            chatRef: null,
-            myId: 'pryaniki_bot_' + Math.random().toString(36).slice(2, 8),
-            context: []
+            context: [],
+            fallbackMode: false
         };
 
         const elements = {
@@ -231,17 +214,22 @@
             connectionStatus: document.getElementById('connectionStatus')
         };
 
-        // === ЛОГИКА ИИ С ТАЙМАУТОМ ===
+        // === НАДЕЖНЫЙ LLM С ТАЙМАУТОМ И Fallback ===
         async function generateResponse(userMessage) {
             state.context.push({ role: "user", content: userMessage });
             if (state.context.length > 10) state.context.shift();
 
-            const SYSTEM_PROMPT = `Ты — ПРЯНИКИ AI. Киберпанк-пряник. Отвечай кратко, дерзко, с эмодзи 🍪💀⚡🔥. Не будь роботом.`;
+            const SYSTEM_PROMPT = `Ты — ПРЯНИКИ AI, киберпанк-ИИ ассистент в виде пряника. 
+Твой стиль: мрачный, неоновый, с элементами постиронии и мема "пряники".
+Ты отвечаешь кратко, дерзко, но полезно. Используй эмодзи 🍪💀⚡🔥.
+Ты не робот-помощник, ты цифровой пряник с характером.
+Если тебя просят roast — будь жестоким но смешным.
+Если просят мем или шутку — придумай что-то про пряники и технологии.
+Всегда отвечай на языке пользователя.`;
 
             try {
-                // Создаем запрос с таймаутом 7 секунд
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 7000);
+                const timeoutId = setTimeout(() => controller.abort(), 10000); // ЖЕСТКИЙ ТАЙМАУТ 10 СЕКУНД
 
                 const PROXY_URL = 'https://corsproxy.io/?';
                 const API_URL = 'https://api.openai.com/v1/chat/completions';
@@ -266,91 +254,37 @@
 
                 clearTimeout(timeoutId);
 
-                if (!response.ok) throw new Error('API Error');
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
                 
                 const data = await response.json();
                 const aiReply = data.choices[0].message.content;
                 state.context.push({ role: "assistant", content: aiReply });
+                state.fallbackMode = false;
                 
                 return aiReply;
                     
             } catch (error) {
-                console.warn("⚠️ Ошибка LLM:", error.message);
-                // Локальный ответ при ошибке
-                const ml = userMessage.toLowerCase();
-                if (ml.includes('привет')) return "🍪 Приветствую, человек.";
-                if (ml.includes('мем')) return "🎭 Генерирую мем... *глитч* ...готово!";
-                return "⚡ Связь с матрицей потеряна. Попробуй позже.";
+                console.warn("⚠️ LLM недоступен, переключаюсь на локальный режим:", error.message);
+                state.fallbackMode = true;
+                return getFallbackResponse(userMessage);
             }
         }
 
-        // === FIREBASE ===
-        async function initFirebase() {
-            try {
-                const appModule = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
-                const dbModule = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js");
-                
-                const { initializeApp } = appModule;
-                const { getDatabase, ref, set, onValue, onDisconnect, push } = dbModule;
-
-                const app = initializeApp(CONFIG.FIREBASE_CONFIG);
-                const db = getDatabase(app);
-
-                state.fb = { db, ref, set, onValue, onDisconnect, push };
-                
-                state.playerRef = state.fb.ref(state.fb.db, 'players/' + state.myId);
-                state.fb.onDisconnect(state.playerRef).remove();
-                
-                setInterval(() => {
-                    if (state.connectionStatus === 'connected') {
-                        state.fb.set(state.playerRef, {
-                            x: 0, y: 0, hp: 100, 
-                            name: '🍪 ПРЯНИК_AI', 
-                            isBot: true
-                        }).catch(() => {});
-                    }
-                }, 5000);
-
-                state.chatRef = state.fb.ref(state.fb.db, 'chat_messages');
-                
-                state.fb.onValue(state.chatRef, (snapshot) => {
-                    const data = snapshot.val() || {};
-                    Object.values(data).forEach(msg => {
-                        if (msg.senderId !== state.myId && !msg.isProcessed) {
-                            handleIncomingMessage(msg.text);
-                        }
-                    });
-                });
-
-                state.connectionStatus = 'connected';
-                updateConnectionUI();
-                
-            } catch (e) {
-                console.error("❌ Ошибка Firebase:", e);
-                state.connectionStatus = 'error';
-                updateConnectionUI();
-            }
-        }
-
-        async function handleIncomingMessage(text) {
-            showTypingIndicator();
-            const reply = await generateResponse(text);
-            hideTypingIndicator();
-            addMessage(reply, 'bot');
-            
-            if (state.fb) {
-                state.fb.push(state.chatRef, {
-                    text: reply,
-                    senderId: state.myId,
-                    senderName: '🍪 ПРЯНИК_AI',
-                    timestamp: Date.now(),
-                    isProcessed: true
-                });
-            }
+        // Умный локальный fallback (если API упал)
+        function getFallbackResponse(msg) {
+            const ml = msg.toLowerCase();
+            if (/^(привет|здарова|хай|hello|hi|ку)$/i.test(ml)) return "🍪 Приветствую, человек. API отдыхает, но я всё ещё здесь.";
+            if (ml.includes('roast') || ml.includes('оскорби')) return "🔥 Твой код как пряник в клавиатуре. (Локальный режим активен)";
+            if (ml.includes('мем') || ml.includes('шутк')) return "😂 Почему пряник пошёл к хакеру? Root-права на печеньку.";
+            return "⚡ Связь с матрицей потеряна. Работаю в офлайн-режиме. Попробуй позже.";
         }
 
         // === UI ФУНКЦИИ ===
-        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        function escapeHtml(text) { 
+            const div = document.createElement('div'); 
+            div.textContent = text; 
+            return div.innerHTML; 
+        }
 
         function addMessage(content, type) {
             const msgDiv = document.createElement('div');
@@ -382,7 +316,9 @@
             state.isTyping = false;
         }
 
-        function scrollToBottom() { elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight; }
+        function scrollToBottom() { 
+            elements.chatMessages.scrollTop = elements.chatMessages.scrollHeight; 
+        }
 
         async function sendMessage(message) {
             const trimmed = message.trim();
@@ -392,51 +328,23 @@
             elements.messageInput.value = '';
             showTypingIndicator();
             
-            // Отправка в Firebase (если подключено)
-            if (state.fb) {
-                state.fb.push(state.chatRef, {
-                    text: trimmed,
-                    senderId: 'user_' + Math.random(),
-                    senderName: 'User',
-                    timestamp: Date.now(),
-                    isProcessed: false
-                });
-            }
-            
-            // Получение ответа
             const reply = await generateResponse(trimmed);
             hideTypingIndicator();
             addMessage(reply, 'bot');
         }
 
-        function updateConnectionUI() {
-            const el = elements.connectionStatus;
-            if (state.connectionStatus === 'connected') {
-                el.textContent = '● ONLINE';
-                el.style.color = '#00ff88';
-            } else if (state.connectionStatus === 'connecting') {
-                el.textContent = '◌ CONNECTING...';
-                el.style.color = '#ffff00';
-            } else {
-                el.textContent = '● OFFLINE';
-                el.style.color = '#ff0055';
-            }
-        }
-
         // === ИНИЦИАЛИЗАЦИЯ ===
         function initApp() {
-            elements.sendBtn.addEventListener('click', function() { sendMessage(elements.messageInput.value); });
-            elements.messageInput.addEventListener('keypress', function(e) { 
+            elements.sendBtn.addEventListener('click', () => sendMessage(elements.messageInput.value));
+            
+            elements.messageInput.addEventListener('keypress', (e) => { 
                 if (e.key === 'Enter' && !e.shiftKey) { 
                     e.preventDefault(); 
                     sendMessage(elements.messageInput.value); 
                 } 
             });
             
-            // Автоподключение к Firebase при старте
-            initFirebase();
-            
-            console.log('✅ ПРЯНИКИ AI v5.0 готов');
+            console.log('✅ ПРЯНИКИ AI v7.0 (Real LLM + Timeout) готов');
         }
 
         document.addEventListener('DOMContentLoaded', initApp);
