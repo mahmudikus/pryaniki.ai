@@ -3,13 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ПРЯНИКИ AI - Cyberpunk Assistant</title>
+    <title>ПРЯНИКИ AI</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
         :root {
             --neon-blue: #00f0ff;
-            --neon-cyan: #00fff7;
-            --neon-purple: #b400ff;
             --dark-bg: #0a0a0f;
             --darker-bg: #050508;
             --card-bg: rgba(10, 15, 30, 0.9);
@@ -59,9 +57,6 @@
             box-shadow: 0 2px 20px rgba(0,240,255,0.2);
         }
 
-        .back-btn { font-size: 24px; color: var(--neon-blue); cursor: pointer; transition: all 0.3s; }
-        .back-btn:hover { text-shadow: var(--glow-blue); transform: translateX(-3px); }
-
         .header-center { display: flex; flex-direction: column; align-items: center; gap: 5px; }
 
         .app-title {
@@ -74,10 +69,7 @@
         .status-dot { width: 8px; height: 8px; background: #00ff88; border-radius: 50%; animation: pulse 2s ease-in-out infinite; box-shadow: 0 0 10px #00ff88; }
         @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
 
-        .settings-btn { background: none; border: none; font-size: 24px; cursor: pointer; transition: all 0.3s; filter: drop-shadow(0 0 5px var(--neon-blue)); }
-        .settings-btn:hover { transform: rotate(90deg); filter: drop-shadow(0 0 15px var(--neon-blue)); }
-
-        /* АВАТАР С КАРТИНКОЙ */
+        /* АВАТАР */
         .avatar-section { display: flex; flex-direction: column; align-items: center; padding: 30px 20px 20px; }
         .avatar-container { position: relative; width: 180px; height: 180px; display: flex; align-items: center; justify-content: center; }
         
@@ -99,18 +91,18 @@
             position: absolute; width: 170px; height: 170px; 
             border: 2px solid var(--neon-blue); border-radius: 50%; 
             animation: ring-rotate 10s linear infinite; 
-            box-shadow: 0 0 20px rgba(0,240,255,0.3), inset 0 0 20px rgba(0,240,255,0.1); 
+            box-shadow: 0 0 20px rgba(0,240,255,0.3); 
         }
         @keyframes ring-rotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         
         .avatar-status { display: flex; align-items: center; gap: 8px; margin-top: 15px; font-size: 12px; color: var(--neon-blue); text-transform: uppercase; letter-spacing: 2px; }
-        .pulse-dot { width: 6px; height: 6px; background: var(--neon-blue); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; box-shadow: 0 0 10px var(--neon-blue); }
+        .pulse-dot { width: 6px; height: 6px; background: var(--neon-blue); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; }
 
         .meme-title-section { text-align: center; padding: 20px; }
         .meme-title {
             font-family: 'Orbitron', sans-serif; font-size: 48px; font-weight: 900;
             color: #fff; line-height: 1.1;
-            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue), 0 0 80px rgba(0,240,255,0.5);
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue);
         }
         .glitch-text-large { position: relative; }
         .glitch-text-large::before, .glitch-text-large::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
@@ -135,86 +127,22 @@
         }
         .message-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
         
-        .message-content { background: var(--card-bg); border: 1px solid rgba(0,240,255,0.2); border-radius: 12px; padding: 12px 15px; flex: 1; box-shadow: 0 2px 10px rgba(0,0,0,0.3); position: relative; }
-        .message-content p { font-size: 14px; line-height: 1.5; color: var(--text-primary); margin-bottom: 5px; }
+        .message-content { background: var(--card-bg); border: 1px solid rgba(0,240,255,0.2); border-radius: 12px; padding: 12px 15px; flex: 1; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .message-content p { font-size: 14px; line-height: 1.5; color: var(--text-primary); }
         
-        /* КНОПКА ОЗВУЧКИ */
-        .speak-btn {
-            background: transparent;
-            border: 1px solid rgba(0,240,255,0.3);
-            color: var(--neon-blue);
-            font-size: 12px;
-            padding: 2px 8px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-family: 'Share Tech Mono', monospace;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .speak-btn:hover {
-            background: rgba(0,240,255,0.1);
-            border-color: var(--neon-blue);
-            box-shadow: 0 0 10px rgba(0,240,255,0.3);
-        }
-        .speak-btn.playing {
-            background: var(--neon-blue);
-            color: #000;
-            animation: pulse 1s infinite;
-        }
-
         .user-message { flex-direction: row-reverse; }
         .user-message .message-content { background: rgba(0,240,255,0.1); border-color: var(--neon-blue); }
-
-        .quick-actions { display: flex; gap: 10px; padding: 15px 20px; overflow-x: auto; }
-        .action-btn { display: flex; align-items: center; gap: 8px; padding: 12px 18px; background: var(--card-bg); border: 1px solid rgba(0,240,255,0.3); border-radius: 25px; color: var(--text-primary); font-family: 'Share Tech Mono', monospace; font-size: 13px; cursor: pointer; transition: all 0.3s; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
-        .action-btn:hover { background: rgba(0,240,255,0.15); border-color: var(--neon-blue); box-shadow: 0 0 20px rgba(0,240,255,0.3); transform: translateY(-2px); }
-        .action-btn:active { transform: translateY(0); }
-        .action-icon { font-size: 18px; }
 
         .input-section { padding: 15px 20px; background: rgba(10,15,30,0.95); border-top: 1px solid rgba(0,240,255,0.2); }
         .input-container { display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.5); border: 1px solid rgba(0,240,255,0.3); border-radius: 25px; padding: 5px 15px; transition: all 0.3s; }
         .input-container:focus-within { border-color: var(--neon-blue); box-shadow: 0 0 20px rgba(0,240,255,0.2); }
         .message-input { flex: 1; background: transparent; border: none; outline: none; color: var(--text-primary); font-family: 'Share Tech Mono', monospace; font-size: 14px; padding: 10px 0; }
         .message-input::placeholder { color: var(--text-secondary); }
-        .voice-btn, .send-btn { background: none; border: none; font-size: 22px; cursor: pointer; transition: all 0.3s; padding: 5px; }
-        .voice-btn:hover { transform: scale(1.1); filter: drop-shadow(0 0 10px var(--neon-blue)); }
-        .send-btn { background: var(--neon-blue); color: #000; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 15px rgba(0,240,255,0.5); }
+        .send-btn { background: var(--neon-blue); color: #000; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 15px rgba(0,240,255,0.5); cursor: pointer; border: none; }
         .send-btn:hover { transform: scale(1.1); box-shadow: 0 0 25px rgba(0,240,255,0.8); }
 
         .status-bar { display: flex; justify-content: space-between; padding: 10px 20px; background: rgba(5,5,8,0.95); border-top: 1px solid rgba(0,240,255,0.1); font-size: 11px; color: var(--text-secondary); }
         .status-right { color: #00ff88; }
-
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
-        .modal.active { display: flex; }
-        .modal-content { background: var(--card-bg); border: 2px solid var(--neon-blue); border-radius: 15px; width: 90%; max-width: 400px; box-shadow: 0 0 40px rgba(0,240,255,0.3); animation: modal-appear 0.3s ease-out; }
-        @keyframes modal-appear { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid rgba(0,240,255,0.2); }
-        .modal-header h3 { font-family: 'Orbitron', sans-serif; font-size: 16px; color: var(--neon-blue); text-shadow: 0 0 10px rgba(0,240,255,0.5); }
-        .close-modal { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: all 0.3s; }
-        .close-modal:hover { color: #ff0055; transform: rotate(90deg); }
-        .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 15px; }
-        .setting-item { display: flex; flex-direction: column; gap: 8px; }
-        .setting-item label { font-size: 13px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px; }
-        .setting-item input[type="text"], .setting-item select { background: rgba(0,0,0,0.5); border: 1px solid rgba(0,240,255,0.3); border-radius: 8px; padding: 10px 15px; color: var(--text-primary); font-family: 'Share Tech Mono', monospace; font-size: 14px; outline: none; transition: all 0.3s; }
-        .setting-item input[type="text"]:focus, .setting-item select:focus { border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0,240,255,0.2); }
-        .setting-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--neon-blue); }
-        .modal-footer { padding: 15px 20px; border-top: 1px solid rgba(0,240,255,0.2); }
-        .save-btn { width: 100%; padding: 12px; background: var(--neon-blue); border: none; border-radius: 8px; color: #000; font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.3s; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 0 20px rgba(0,240,255,0.3); }
-        .save-btn:hover { box-shadow: 0 0 30px rgba(0,240,255,0.6); transform: translateY(-2px); }
-
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: var(--darker-bg); }
-        ::-webkit-scrollbar-thumb { background: var(--neon-blue); border-radius: 3px; }
-
-        @media (max-width: 480px) {
-            .app-container { max-width: 100%; border: none; }
-            .meme-title { font-size: 36px; }
-            .pryaniki-img { width: 130px; height: 130px; }
-            .avatar-container { width: 150px; height: 150px; }
-            .avatar-ring { width: 140px; height: 140px; }
-        }
 
         .typing-indicator { display: flex; gap: 4px; padding: 10px 15px; }
         .typing-indicator span { width: 8px; height: 8px; background: var(--neon-blue); border-radius: 50%; animation: typing-bounce 1.4s infinite ease-in-out; }
@@ -230,12 +158,10 @@
     
     <div class="app-container">
         <header class="app-header">
-            <div class="header-left"><span class="back-btn">&larr;</span></div>
             <div class="header-center">
                 <h1 class="app-title glitch-text" data-text="ПРЯНИКИ AI">ПРЯНИКИ AI</h1>
                 <span class="status-indicator"><span class="status-dot"></span> ONLINE</span>
             </div>
-            <div class="header-right"><button class="settings-btn" id="settingsBtn">&#9881;</button></div>
         </header>
         
         <div class="avatar-section">
@@ -250,59 +176,22 @@
             <h2 class="meme-title glitch-text-large" data-text="ПРЯНИКИ ПРЯНИКИ">ПРЯНИКИ<br>ПРЯНИКИ</h2>
         </div>
         
+        <!-- ЧАТ -->
         <div class="chat-section">
-            <div class="chat-messages" id="chatMessages">
-                <div class="message bot-message">
-                    <div class="message-avatar"><img src="https://i.pinimg.com/736x/35/d2/f5/35d2f55dc8617e157925af1abed40c72.jpg" alt="AI"></div>
-                    <div class="message-content">
-                        <p>Meme protocol initialized. Ready to serve gingerbread and chaos.</p>
-                        <button class="speak-btn" onclick="speakText(this)">🔊 Слушать</button>
-                    </div>
-                </div>
-                <div class="message bot-message">
-                    <div class="message-avatar"><img src="https://i.pinimg.com/736x/35/d2/f5/35d2f55dc8617e157925af1abed40c72.jpg" alt="AI"></div>
-                    <div class="message-content">
-                        <p>Ask me anything human. Or ask for a meme.</p>
-                        <button class="speak-btn" onclick="speakText(this)">🔊 Слушать</button>
-                    </div>
-                </div>
-            </div>
+            <div class="chat-messages" id="chatMessages"></div>
         </div>
         
-        <div class="quick-actions">
-            <button class="action-btn" id="btnMeme"><span class="action-icon">&#9889;</span><span class="action-text">Generate Meme</span></button>
-            <button class="action-btn" id="btnRoast"><span class="action-icon">&#128293;</span><span class="action-text">Roast Me</span></button>
-            <button class="action-btn" id="btnJoke"><span class="action-icon">&#128128;</span><span class="action-text">Cyber Joke</span></button>
-            <button class="action-btn" id="btnMultiChat"><span class="action-icon">&#127760;</span><span class="action-text">Multi-Chat</span></button>
-        </div>
-        
+        <!-- ВВОД -->
         <div class="input-section">
             <div class="input-container">
-                <input type="text" id="messageInput" class="message-input" placeholder="Type your command or meme request..." autocomplete="off">
-                <button class="voice-btn" id="voiceBtn">&#127908;</button>
+                <input type="text" id="messageInput" class="message-input" placeholder="Напиши что-нибудь..." autocomplete="off">
                 <button class="send-btn" id="sendBtn">&#10148;</button>
             </div>
         </div>
         
         <div class="status-bar">
-            <span class="status-left">v4.2 | LIVE VOICE</span>
+            <span class="status-left">v5.0 | LITE</span>
             <span class="status-right" id="connectionStatus">&#9679; CONNECTING...</span>
-        </div>
-    </div>
-    
-    <div class="modal" id="settingsModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>&#9881; НАСТРОЙКИ ПРЯНИКА</h3>
-                <button class="close-modal" id="closeSettings">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="setting-item"><label>Имя:</label><input type="text" id="usernameInput" value="Anonymous"></div>
-                <div class="setting-item"><label>Тема:</label><select id="themeSelect"><option value="cyberpunk">Cyberpunk</option><option value="dark">Dark</option><option value="neon">Neon</option></select></div>
-                <div class="setting-item"><label>Язык:</label><select id="languageSelect"><option value="ru">Русский</option><option value="en">English</option></select></div>
-                <div class="setting-item"><label>Звук:</label><input type="checkbox" id="soundToggle" checked></div>
-            </div>
-            <div class="modal-footer"><button class="save-btn" id="saveSettings">СОХРАНИТЬ</button></div>
         </div>
     </div>
 
@@ -310,15 +199,9 @@
         const AVATAR_URL = "https://i.pinimg.com/736x/35/d2/f5/35d2f55dc8617e157925af1abed40c72.jpg"; 
         
         document.getElementById('mainAvatar').src = AVATAR_URL;
-        document.querySelectorAll('.message-avatar img').forEach(img => img.src = AVATAR_URL);
 
         const CONFIG = {
-            USERNAME_KEY: 'pryaniki_username',
-            THEME_KEY: 'pryaniki_theme',
-            LANGUAGE_KEY: 'pryaniki_language',
-            SOUND_KEY: 'pryaniki_sound',
             MAX_HISTORY: 50,
-            TYPING_DELAY: 800,
             FIREBASE_CONFIG: {
                 apiKey: "AIzaSyAaz--aZIs0RmpHm6ZTAPm3qr_ULNr1Hrc",
                 authDomain: "melstroy-game.firebaseapp.com",
@@ -331,170 +214,89 @@
         };
 
         const state = {
-            username: localStorage.getItem(CONFIG.USERNAME_KEY) || 'Anonymous',
-            theme: localStorage.getItem(CONFIG.THEME_KEY) || 'cyberpunk',
-            language: localStorage.getItem(CONFIG.LANGUAGE_KEY) || 'ru',
-            soundEnabled: localStorage.getItem(CONFIG.SOUND_KEY) !== 'false',
             apiKey: 'Bjge34YeSlaNAsXsvopTUH1fF9YpXN6kuh2h4BMskynS75US', 
-            messageHistory: [],
             isTyping: false,
             connectionStatus: 'connecting',
             fb: null,
             playerRef: null,
             chatRef: null,
             myId: 'pryaniki_bot_' + Math.random().toString(36).slice(2, 8),
-            synth: window.speechSynthesis,
-            voices: []
+            context: []
         };
 
         const elements = {
             chatMessages: document.getElementById('chatMessages'),
             messageInput: document.getElementById('messageInput'),
             sendBtn: document.getElementById('sendBtn'),
-            voiceBtn: document.getElementById('voiceBtn'),
-            btnMeme: document.getElementById('btnMeme'),
-            btnRoast: document.getElementById('btnRoast'),
-            btnJoke: document.getElementById('btnJoke'),
-            btnMultiChat: document.getElementById('btnMultiChat'),
-            settingsBtn: document.getElementById('settingsBtn'),
-            settingsModal: document.getElementById('settingsModal'),
-            closeSettings: document.getElementById('closeSettings'),
-            saveSettings: document.getElementById('saveSettings'),
-            usernameInput: document.getElementById('usernameInput'),
-            themeSelect: document.getElementById('themeSelect'),
-            languageSelect: document.getElementById('languageSelect'),
-            soundToggle: document.getElementById('soundToggle'),
             connectionStatus: document.getElementById('connectionStatus')
         };
 
-        // === ГОЛОСОВОЙ ДВИЖОК (МЕНЕЕ РОБОТИЗИРОВАННЫЙ) ===
-        function initVoices() {
-            state.voices = state.synth.getVoices();
-        }
-        if (speechSynthesis.onvoiceschanged !== undefined) {
-            speechSynthesis.onvoiceschanged = initVoices;
-        }
-        initVoices();
+        // === ЛОГИКА ИИ С ТАЙМАУТОМ ===
+        async function generateResponse(userMessage) {
+            state.context.push({ role: "user", content: userMessage });
+            if (state.context.length > 10) state.context.shift();
 
-        function speakText(btnElement) {
-            if (!state.soundEnabled) return;
-            
-            state.synth.cancel();
+            const SYSTEM_PROMPT = `Ты — ПРЯНИКИ AI. Киберпанк-пряник. Отвечай кратко, дерзко, с эмодзи 🍪💀⚡🔥. Не будь роботом.`;
 
-            const msgDiv = btnElement.closest('.message-content');
-            const text = msgDiv.querySelector('p').innerText;
-            
-            const utterance = new SpeechSynthesisUtterance(text);
-            
-            // НАСТРОЙКИ ГОЛОСА: Более живой, менее басовитый
-            utterance.lang = 'ru-RU';
-            utterance.pitch = 0.6;   // Чуть выше (было 0.1), меньше "робота"
-            utterance.rate = 0.95;   // Почти нормальная скорость (было 0.8)
-            utterance.volume = 1.0;
+            try {
+                // Создаем запрос с таймаутом 7 секунд
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 7000);
 
-            const ruVoice = state.voices.find(v => v.lang.includes('ru'));
-            if (ruVoice) utterance.voice = ruVoice;
+                const PROXY_URL = 'https://corsproxy.io/?';
+                const API_URL = 'https://api.openai.com/v1/chat/completions';
+                
+                const response = await fetch(PROXY_URL + encodeURIComponent(API_URL), {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${state.apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-3.5-turbo",
+                        messages: [
+                            { role: "system", content: SYSTEM_PROMPT },
+                            ...state.context
+                        ],
+                        temperature: 0.8,
+                        max_tokens: 150
+                    }),
+                    signal: controller.signal
+                });
 
-            btnElement.classList.add('playing');
-            btnElement.innerHTML = '🔊 Говорю...';
-            
-            utterance.onend = () => {
-                btnElement.classList.remove('playing');
-                btnElement.innerHTML = '🔊 Слушать';
-            };
-            
-            utterance.onerror = () => {
-                btnElement.classList.remove('playing');
-                btnElement.innerHTML = '🔊 Ошибка';
-            };
+                clearTimeout(timeoutId);
 
-            state.synth.speak(utterance);
-        }
-
-        // СИСТЕМНЫЙ ПРОМПТ ДЛЯ LLM
-        const SYSTEM_PROMPT = `Ты — ПРЯНИКИ AI, киберпанк-ИИ ассистент в виде пряника. 
-Твой стиль: мрачный, неоновый, с элементами постиронии и мема "пряники".
-Ты отвечаешь кратко, дерзко, но полезно. Используй эмодзи 🍪💀⚡🔥.
-Ты не робот-помощник, ты цифровой пряник с характером.
-Если тебя просят roast — будь жестоким но смешным.
-Если просят мем или шутку — придумай что-то про пряники и технологии.
-Всегда отвечай на языке пользователя.`;
-
-        class PryankiBrain {
-            constructor() { this.context = []; }
-
-            async generateResponse(userMessage) {
-                this.context.push({ role: "user", content: userMessage });
-                if (this.context.length > 10) this.context.shift();
-
-                try {
-                    // ИСПОЛЬЗУЕМ CORS-ПРОКСИ ДЛЯ РАБОТЫ В БРАУЗЕРЕ
-                    const PROXY_URL = 'https://corsproxy.io/?';
-                    const API_URL = 'https://api.openai.com/v1/chat/completions';
+                if (!response.ok) throw new Error('API Error');
+                
+                const data = await response.json();
+                const aiReply = data.choices[0].message.content;
+                state.context.push({ role: "assistant", content: aiReply });
+                
+                return aiReply;
                     
-                    const response = await fetch(PROXY_URL + encodeURIComponent(API_URL), {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${state.apiKey}`
-                        },
-                        body: JSON.stringify({
-                            model: "gpt-3.5-turbo",
-                            messages: [
-                                { role: "system", content: SYSTEM_PROMPT },
-                                ...this.context
-                            ],
-                            temperature: 0.8,
-                            max_tokens: 150
-                        })
-                    });
-
-                    if (!response.ok) {
-                        const errData = await response.json().catch(() => ({}));
-                        throw new Error(errData.error?.message || 'API Error');
-                    }
-                    
-                    const data = await response.json();
-                    const aiReply = data.choices[0].message.content;
-                    this.context.push({ role: "assistant", content: aiReply });
-                    
-                    return { response: aiReply, type: 'llm_generated' };
-                    
-                } catch (error) {
-                    console.warn("⚠️ LLM недоступен, переключаюсь на локальный режим:", error.message);
-                    return this.fallbackResponse(userMessage);
-                }
-            }
-
-            fallbackResponse(msg) {
-                const ml = msg.toLowerCase();
-                if (ml.includes('привет')) return { response: "🍪 Приветствую, человек.", type: 'fallback' };
-                if (ml.includes('roast')) return { response: "🔥 Твой код как пряник в клавиатуре.", type: 'fallback' };
-                return { response: "⚡ API недоступен. Работаю в демо-режиме.", type: 'fallback' };
-            }
-
-            getSpecific(type) {
-                if (type === 'roast') return "🔥 Твой стиль — это как пряник без глазури.";
-                if (type === 'joke') return "😂 Почему пряник пошёл к хакеру? Root-права на печеньку.";
-                if (type === 'meme') return "🎭 Генерирую мем... *глитч* ...готово!";
-                return "⚠️ Неизвестный запрос.";
+            } catch (error) {
+                console.warn("⚠️ Ошибка LLM:", error.message);
+                // Локальный ответ при ошибке
+                const ml = userMessage.toLowerCase();
+                if (ml.includes('привет')) return "🍪 Приветствую, человек.";
+                if (ml.includes('мем')) return "🎭 Генерирую мем... *глитч* ...готово!";
+                return "⚡ Связь с матрицей потеряна. Попробуй позже.";
             }
         }
 
-        const brain = new PryankiBrain();
-
+        // === FIREBASE ===
         async function initFirebase() {
             try {
                 const appModule = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
                 const dbModule = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js");
                 
                 const { initializeApp } = appModule;
-                const { getDatabase, ref, set, onValue, onDisconnect, remove, push } = dbModule;
+                const { getDatabase, ref, set, onValue, onDisconnect, push } = dbModule;
 
                 const app = initializeApp(CONFIG.FIREBASE_CONFIG);
                 const db = getDatabase(app);
 
-                state.fb = { db, ref, set, onValue, onDisconnect, remove, push };
+                state.fb = { db, ref, set, onValue, onDisconnect, push };
                 
                 state.playerRef = state.fb.ref(state.fb.db, 'players/' + state.myId);
                 state.fb.onDisconnect(state.playerRef).remove();
@@ -515,14 +317,13 @@
                     const data = snapshot.val() || {};
                     Object.values(data).forEach(msg => {
                         if (msg.senderId !== state.myId && !msg.isProcessed) {
-                            handleIncomingMessage(msg);
+                            handleIncomingMessage(msg.text);
                         }
                     });
                 });
 
                 state.connectionStatus = 'connected';
                 updateConnectionUI();
-                console.log("✅ ПРЯНИК подключен к Firebase!");
                 
             } catch (e) {
                 console.error("❌ Ошибка Firebase:", e);
@@ -531,30 +332,24 @@
             }
         }
 
-        async function handleIncomingMessage(msg) {
-            const text = msg.text || "";
+        async function handleIncomingMessage(text) {
             showTypingIndicator();
-            const analysis = await brain.generateResponse(text);
+            const reply = await generateResponse(text);
             hideTypingIndicator();
-            sendMessageToFirebase(analysis.response);
-        }
-
-        async function sendMessageToFirebase(text) {
-            if (!state.fb) return;
-            try {
-                await state.fb.push(state.chatRef, {
-                    text: text,
+            addMessage(reply, 'bot');
+            
+            if (state.fb) {
+                state.fb.push(state.chatRef, {
+                    text: reply,
                     senderId: state.myId,
                     senderName: '🍪 ПРЯНИК_AI',
                     timestamp: Date.now(),
                     isProcessed: true
                 });
-                addMessage(text, 'bot');
-            } catch (e) {
-                console.error("Ошибка отправки в FB:", e);
             }
         }
 
+        // === UI ФУНКЦИИ ===
         function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
 
         function addMessage(content, type) {
@@ -565,15 +360,9 @@
                 ? `<div class="message-avatar"><img src="${AVATAR_URL}" alt="AI"></div>`
                 : `<div class="message-avatar" style="background:rgba(0,240,255,0.2);display:flex;align-items:center;justify-content:center;">👤</div>`;
             
-            const speakBtnHTML = type === 'bot' 
-                ? `<button class="speak-btn" onclick="speakText(this)">🔊 Слушать</button>` 
-                : '';
-            
-            msgDiv.innerHTML = `${avatarHTML}<div class="message-content"><p>${escapeHtml(content)}</p>${speakBtnHTML}</div>`;
+            msgDiv.innerHTML = `${avatarHTML}<div class="message-content"><p>${escapeHtml(content)}</p></div>`;
             elements.chatMessages.appendChild(msgDiv);
             scrollToBottom();
-            state.messageHistory.push({ content, type, timestamp: new Date().toISOString() });
-            if (state.messageHistory.length > CONFIG.MAX_HISTORY) state.messageHistory.shift();
         }
 
         function showTypingIndicator() {
@@ -598,112 +387,32 @@
         async function sendMessage(message) {
             const trimmed = message.trim();
             if (!trimmed || state.isTyping) return;
+            
             addMessage(trimmed, 'user');
             elements.messageInput.value = '';
             showTypingIndicator();
             
-            await sendMessageToFirebase(trimmed);
-            
-            const analysis = await brain.generateResponse(trimmed);
-            hideTypingIndicator();
-            addMessage(analysis.response, 'bot');
-            
-            // Автоматически озвучиваем ответ ИИ
-            setTimeout(() => {
-                const lastMsg = elements.chatMessages.lastElementChild;
-                if(lastMsg) {
-                    const btn = lastMsg.querySelector('.speak-btn');
-                    if(btn) speakText(btn);
-                }
-            }, 300);
-        }
-
-        async function generateMeme() {
-            showTypingIndicator();
-            const r = brain.getSpecific('meme');
-            setTimeout(() => {
-                hideTypingIndicator();
-                addMessage(r, 'bot');
-                const lastMsg = elements.chatMessages.lastElementChild;
-                if(lastMsg) {
-                    const btn = lastMsg.querySelector('.speak-btn');
-                    if(btn) speakText(btn);
-                }
-                sendMessageToFirebase(r);
-            }, CONFIG.TYPING_DELAY);
-        }
-
-        async function getRoast() {
-            showTypingIndicator();
-            const r = brain.getSpecific('roast');
-            setTimeout(() => {
-                hideTypingIndicator();
-                addMessage(r, 'bot');
-                const lastMsg = elements.chatMessages.lastElementChild;
-                if(lastMsg) {
-                    const btn = lastMsg.querySelector('.speak-btn');
-                    if(btn) speakText(btn);
-                }
-                sendMessageToFirebase(r);
-            }, CONFIG.TYPING_DELAY);
-        }
-
-        async function getCyberJoke() {
-            showTypingIndicator();
-            const r = brain.getSpecific('joke');
-            setTimeout(() => {
-                hideTypingIndicator();
-                addMessage(r, 'bot');
-                const lastMsg = elements.chatMessages.lastElementChild;
-                if(lastMsg) {
-                    const btn = lastMsg.querySelector('.speak-btn');
-                    if(btn) speakText(btn);
-                }
-                sendMessageToFirebase(r);
-            }, CONFIG.TYPING_DELAY);
-        }
-
-        function openSettings() {
-            elements.usernameInput.value = state.username;
-            elements.themeSelect.value = state.theme;
-            elements.languageSelect.value = state.language;
-            elements.soundToggle.checked = state.soundEnabled;
-            elements.settingsModal.classList.add('active');
-        }
-
-        function closeSettings() { elements.settingsModal.classList.remove('active'); }
-
-        function saveSettings() {
-            try {
-                state.username = elements.usernameInput.value.trim() || 'Anonymous';
-                state.theme = elements.themeSelect.value;
-                state.language = elements.languageSelect.value;
-                state.soundEnabled = elements.soundToggle.checked;
-                
-                localStorage.setItem(CONFIG.USERNAME_KEY, state.username);
-                localStorage.setItem(CONFIG.THEME_KEY, state.theme);
-                localStorage.setItem(CONFIG.LANGUAGE_KEY, state.language);
-                localStorage.setItem(CONFIG.SOUND_KEY, state.soundEnabled.toString());
-                
-                applyTheme(state.theme);
-                closeSettings();
-                addMessage("✅ Настройки сохранены. Добро пожаловать, " + state.username + "!", 'bot');
-            } catch(error) {
-                console.error('Settings error:', error);
+            // Отправка в Firebase (если подключено)
+            if (state.fb) {
+                state.fb.push(state.chatRef, {
+                    text: trimmed,
+                    senderId: 'user_' + Math.random(),
+                    senderName: 'User',
+                    timestamp: Date.now(),
+                    isProcessed: false
+                });
             }
-        }
-
-        function applyTheme(theme) {
-            document.documentElement.setAttribute('data-theme', theme);
-            if (theme === 'dark') document.documentElement.style.setProperty('--neon-blue', '#666');
-            else if (theme === 'neon') document.documentElement.style.setProperty('--neon-blue', '#ff00ff');
-            else document.documentElement.style.setProperty('--neon-blue', '#00f0ff');
+            
+            // Получение ответа
+            const reply = await generateResponse(trimmed);
+            hideTypingIndicator();
+            addMessage(reply, 'bot');
         }
 
         function updateConnectionUI() {
             const el = elements.connectionStatus;
             if (state.connectionStatus === 'connected') {
-                el.textContent = '● ONLINE (FIREBASE)';
+                el.textContent = '● ONLINE';
                 el.style.color = '#00ff88';
             } else if (state.connectionStatus === 'connecting') {
                 el.textContent = '◌ CONNECTING...';
@@ -714,49 +423,23 @@
             }
         }
 
-        function setupVoiceInput() {
-            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                elements.voiceBtn.style.display = 'none'; return;
-            }
-            var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            var recognition = new SpeechRecognition();
-            recognition.lang = state.language === 'ru' ? 'ru-RU' : 'en-US';
-            recognition.continuous = false;
-            recognition.interimResults = false;
-            recognition.onresult = function(event) {
-                elements.messageInput.value = event.results[0][0].transcript;
-            };
-            elements.voiceBtn.addEventListener('click', function() {
-                try { recognition.start(); elements.voiceBtn.style.animation = 'pulse 1s infinite'; } catch(e) {}
-            });
-            recognition.onend = function() { elements.voiceBtn.style.animation = ''; };
-        }
-
+        // === ИНИЦИАЛИЗАЦИЯ ===
         function initApp() {
-            console.log('🍪 ПРЯНИКИ AI v4.2 (LIVE VOICE) инициализирован');
-            applyTheme(state.theme);
-            
             elements.sendBtn.addEventListener('click', function() { sendMessage(elements.messageInput.value); });
-            elements.messageInput.addEventListener('keypress', function(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(elements.messageInput.value); } });
-            elements.btnMeme.addEventListener('click', generateMeme);
-            elements.btnRoast.addEventListener('click', getRoast);
-            elements.btnJoke.addEventListener('click', getCyberJoke);
-            elements.btnMultiChat.addEventListener('click', () => {
-                addMessage("🌐 Подключение к мульти-чату Melstroy Game...", 'bot');
-                initFirebase();
+            elements.messageInput.addEventListener('keypress', function(e) { 
+                if (e.key === 'Enter' && !e.shiftKey) { 
+                    e.preventDefault(); 
+                    sendMessage(elements.messageInput.value); 
+                } 
             });
-            elements.settingsBtn.addEventListener('click', openSettings);
-            elements.closeSettings.addEventListener('click', closeSettings);
-            elements.saveSettings.addEventListener('click', saveSettings);
-            elements.settingsModal.addEventListener('click', function(e) { if (e.target === elements.settingsModal) closeSettings(); });
             
-            setupVoiceInput();
-            console.log('✅ Все системы готовы');
+            // Автоподключение к Firebase при старте
+            initFirebase();
+            
+            console.log('✅ ПРЯНИКИ AI v5.0 готов');
         }
 
         document.addEventListener('DOMContentLoaded', initApp);
-        window.addEventListener('error', function(e) { console.error('Global Error', e.error); });
-        window.addEventListener('unhandledrejection', function(e) { console.error('Unhandled Promise', e.reason); });
     </script>
 </body>
 </html>
